@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Incident Root Cause Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h1 class="text-center mb-4">AI Incident Root Cause Analyzer</h1>
+
+    <div class="card p-4 shadow">
+
+        <label class="form-label">Paste Logs</label>
+        <textarea id="logs" class="form-control" rows="8"></textarea>
+
+        <button class="btn btn-primary mt-3" onclick="analyzeIncident()">
+            Analyze Incident
+        </button>
+
+        <div id="result" class="mt-4"></div>
+    </div>
+</div>
+<script>
+async function analyzeIncident() {
+
+    const logs = document.getElementById('logs').value;
+
+    const response = await fetch('http://localhost:8080/api/incidents/analyze', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ logs })
+    });
+
+    const data = await response.json();
+
+    document.getElementById('result').innerHTML = `
+        <div class="alert alert-danger">
+            <h4>Root Cause</h4>
+            <p>${data.rootCause}</p>
+
+            <h5>Confidence</h5>
+            <p>${data.confidence}</p>
+
+            <h5>Recommended Actions</h5>
+            <ul>
+                ${data.recommendedAction.map(a => `<li>${a}</li>`).join('')}
+            </ul>
+        </div>
+    `;
+}
+</script>
+</body>
+</html>
